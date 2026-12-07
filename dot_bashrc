@@ -11,11 +11,14 @@ bind 'set colored-stats on'              # colored ls etc.
   . /usr/share/bash-completion/bash_completion
 
 # PATH
-export PATH="$HOME/.local/bin:$PATH"
-export PATH=/home/gruszek/.opencode/bin:$PATH
+for bin_dir in "$HOME/.local/bin" "$HOME/.opencode/bin"; do
+  [[ ":$PATH:" == *":$bin_dir:"* ]] || PATH="$bin_dir${PATH:+:$PATH}"
+done
+unset bin_dir
+export PATH
 
 export EDITOR='nvim'
-export XDG_PICTURES_DIR='~/Pictures'
+export XDG_PICTURES_DIR="$HOME/Pictures"
 
 alias nv='nvim'
 alias ls='ls --color=auto'
@@ -36,7 +39,10 @@ c() {
 # kubectl
 if has kubectl; then
   alias k='kubectl'
-  complete -F __start_kubectl k
+  if ! declare -F __start_kubectl >/dev/null; then
+    source <(kubectl completion bash)
+  fi
+  declare -F __start_kubectl >/dev/null && complete -F __start_kubectl k
 fi
 
 # flux

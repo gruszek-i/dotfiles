@@ -5,11 +5,6 @@ has() {
   (( $+commands[$1] ))
 }
 
-# if not in tmux, start tmux.
-if has tmux && [[ -z "$TMUX" ]]; then
-  exec tmux
-fi
-
 function zcompile-many() {
   local f
   for f; do zcompile -R -- "$f".zwc "$f"; done
@@ -64,9 +59,17 @@ HISTSIZE=10000
 SAVEHIST=10000
 
 # PATH
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="$HOME/.opencode/bin:$PATH"
-export PATH="$(go env GOPATH)/bin:$PATH"
+typeset -U path PATH
+path=(
+  "$HOME/.opencode/bin"
+  "$HOME/.local/bin"
+  /usr/local/go/bin
+  "${path[@]}"
+)
+if has go && go_path=$(go env GOPATH) && [[ -n ${go_path%%:*} ]]; then
+  path=("${go_path%%:*}/bin" "${path[@]}")
+fi
+unset go_path
 export EDITOR='nvim'
 export XDG_PICTURES_DIR="$HOME/Pictures"
 
@@ -90,10 +93,9 @@ kport() {
   kill -9 $(lsof -t -i:"$1")
 }
 
-mann() {
-  man "$1" | bat -l man --style=-numbers
-}
-alias man="mann"
+if has bat && has col; then
+  export MANPAGER="sh -c 'col -bx | bat --language=man --style=-numbers --paging=always'"
+fi
 
 # kubectl
 if has kubectl; then
@@ -107,28 +109,24 @@ has flux && source <(flux completion zsh)
 # uv
 has uv && eval "$(uv generate-shell-completion zsh)"
 
-# Prompt
-source ~/.zsh/.zsh-powerline.sh
-
 # atuin
 [[ -f "$HOME/.atuin/bin/env" ]] && . "$HOME/.atuin/bin/env"
 has atuin && eval "$(atuin init zsh --disable-up-arrow)"
-source "$HOME/_atuin"
+[[ -r "$HOME/_atuin" ]] && source "$HOME/_atuin"
 
 # ghcup
-[ -f "/home/gruszek/.ghcup/env" ] && . "/home/gruszek/.ghcup/env"
+[[ -r "$HOME/.ghcup/env" ]] && source "$HOME/.ghcup/env"
 
 # SDKMAN
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
-
 # Plugins
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Prompt
+source ~/.zsh/.zsh-powerline.sh
 
 # zsh-syntax-highlighting should be loaded last
 source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
