@@ -1,8 +1,39 @@
 # If not running interactively, don't do anything
 [[ -o interactive ]] || return
 
+[[ -n ${ZSH_PROFILE:-} ]] && zmodload zsh/zprof
+
 has() {
   (( $+commands[$1] ))
+}
+
+# Regenerate cached shell code when the tool binary is newer.
+_eval_cache() {
+  local name=$1
+  shift
+  local binary=${commands[$name]}
+  [[ -n $binary ]] || return 0
+
+  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/eval-cache"
+  local cache_file="$cache_dir/$name.zsh"
+  local temp_file
+
+  if [[ ! -s $cache_file || $binary -nt $cache_file ]]; then
+    command mkdir -p "$cache_dir" || return 1
+    temp_file=$(command mktemp "$cache_file.XXXXXX") || return 1
+    if "$binary" "$@" >| "$temp_file" && [[ -s $temp_file ]]; then
+      command mv -f "$temp_file" "$cache_file" || {
+        command rm -f "$temp_file"
+        return 1
+      }
+    else
+      command rm -f "$temp_file"
+      print -u2 "Failed to generate Zsh cache for $name"
+      return 1
+    fi
+  fi
+
+  source "$cache_file"
 }
 
 function zcompile-many() {
@@ -20,8 +51,6 @@ if [[ ! -e ~/.zsh/zsh-syntax-highlighting ]]; then
   git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.zsh/zsh-syntax-highlighting
   zcompile-many ~/.zsh/zsh-syntax-highlighting/{zsh-syntax-highlighting.zsh,highlighters/*/*.zsh}
 fi
-
-has fastfetch && fastfetch
 
 # Completion settings
 zstyle ':completion:*' menu select
@@ -93,6 +122,12 @@ kport() {
   kill -9 $(lsof -t -i:"$1")
 }
 
+# Tools
+
+# fastfetch
+has fastfetch && fastfetch
+
+# bat
 if has bat && has col; then
   export MANPAGER="sh -c 'col -bx | bat --language=man --style=-numbers --paging=always'"
 fi
@@ -100,14 +135,14 @@ fi
 # kubectl
 if has kubectl; then
   alias k='kubectl'
-  source <(kubectl completion zsh)
+  _eval_cache kubectl completion zsh
 fi
 
 # flux
-has flux && source <(flux completion zsh)
+_eval_cache flux completion zsh
 
 # uv
-has uv && eval "$(uv generate-shell-completion zsh)"
+_eval_cache uv generate-shell-completion zsh
 
 # atuin
 [[ -f "$HOME/.atuin/bin/env" ]] && . "$HOME/.atuin/bin/env"
