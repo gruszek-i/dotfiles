@@ -1,4 +1,5 @@
 return {
+  -- TODO: check if fixed
   -- nvim crashes instantly because of a treesitter bug that is yet to be fixed
   -- https://github.com/tree-sitter/tree-sitter-haskell/pull/157
   {

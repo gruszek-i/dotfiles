@@ -13,6 +13,7 @@ return {
               organizeImports = true,
             },
           },
+          -- TODO: check if needed
           -- disable ruff hovers
           on_attach = function(client, _)
             client.server_capabilities.hoverProvider = false
