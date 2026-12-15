@@ -6,7 +6,7 @@ map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move Up", silent = true })
 map("n", "<leader>w", "<cmd>wa<cr>", { desc = "Save All Files" })
 map("n", "<leader>q", "<cmd>qa<cr>", { desc = "Quit All" })
 
-map("n", "<leader>x", "<cmd>!chmod +x %<CR>", { desc = "Make Executable", silent = true })
+map("n", "<leader>fx", "<cmd>!chmod +x %<CR>", { desc = "Make Executable", silent = true })
 
 map("n", "<leader>y", '"+y')
 map("v", "<leader>y", '"+y')
