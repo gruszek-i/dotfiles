@@ -3,3 +3,5 @@
 vim.opt.relativenumber = true
 vim.opt.scrolloff = 8
 vim.opt.guicursor = "n-v-i-c:block-Cursor"
+-- Python
+vim.g.lazyvim_python_lsp = "ty"

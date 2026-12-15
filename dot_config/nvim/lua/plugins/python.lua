@@ -1,24 +1,9 @@
 return {
   {
-    "neovim/nvim-lspconfig",
+    "stevearc/conform.nvim",
     opts = {
-      servers = {
-        pyright = false,
-        -- ty as type checker
-        ty = {},
-        -- ruff as linter/formatter
-        ruff = {
-          init_options = {
-            settings = {
-              organizeImports = true,
-            },
-          },
-          -- TODO: check if needed
-          -- disable ruff hovers
-          on_attach = function(client, _)
-            client.server_capabilities.hoverProvider = false
-          end,
-        },
+      formatters_by_ft = {
+        python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
       },
     },
   },
