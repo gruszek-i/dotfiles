@@ -1,3 +1,10 @@
-*/.zsh_history
-*/zsh-autosuggestions
-*/zsh-syntax-highlighting
+# Zsh history
+.zsh/.zsh_history
+
+# Zsh plugins
+.zsh/zsh-autosuggestions
+.zsh/zsh-syntax-highlighting
+
+# Zsh cache
+.zsh/**/*.zwc
+.zcompdump*
