@@ -63,9 +63,12 @@ typeset -U path PATH
 path=(
   "$HOME/.opencode/bin"
   "$HOME/.local/bin"
-  /usr/local/go/bin
+  "/usr/local/go/bin"
   "${path[@]}"
 )
+# Nix
+[[ -r "$HOME/.nix-profile/etc/profile.d/nix.sh" ]] && source "$HOME/.nix-profile/etc/profile.d/nix.sh"
+
 if has go && go_path=$(go env GOPATH) && [[ -n ${go_path%%:*} ]]; then
   path=("${go_path%%:*}/bin" "${path[@]}")
 fi
@@ -116,6 +119,9 @@ has atuin && eval "$(atuin init zsh --disable-up-arrow)"
 
 # ghcup
 [[ -r "$HOME/.ghcup/env" ]] && source "$HOME/.ghcup/env"
+
+# direnv
+has direnv && eval "$(direnv hook zsh)"
 
 # SDKMAN
 export SDKMAN_DIR="$HOME/.sdkman"
