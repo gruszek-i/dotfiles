@@ -13,7 +13,11 @@
     "lazyvim.plugins.extras.lang.python",
     "lazyvim.plugins.extras.lang.sql",
     "lazyvim.plugins.extras.lang.yaml",
-    "lazyvim.plugins.extras.util.chezmoi"
+    "lazyvim.plugins.extras.lang.nix",
+    "lazyvim.plugins.extras.util.chezmoi",
+    "lazyvim.plugins.extras.util.dot",
+    "lazyvim.plugins.extras.test.core",
+    "lazyvim.plugins.extras.dap.core"
   ],
   "install_version": 8,
   "news": {
