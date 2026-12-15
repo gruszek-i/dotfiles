@@ -1,0 +1,67 @@
+# -----------------------------------------------------------------------------
+# Bootstrap
+# -----------------------------------------------------------------------------
+[[ -n $PS1 ]] || return
+
+has() {
+  command -v "$1" &>/dev/null
+}
+
+# -----------------------------------------------------------------------------
+# Environment
+# -----------------------------------------------------------------------------
+for bin_dir in "$HOME/.local/bin" "$HOME/.opencode/bin"; do
+  [[ ":$PATH:" == *":$bin_dir:"* ]] || PATH="$bin_dir${PATH:+:$PATH}"
+done
+unset bin_dir
+export PATH
+
+{{ template "exports.sh" . }}
+{{ template "init.sh" "early" }}
+# -----------------------------------------------------------------------------
+# Readline and keybindings
+# -----------------------------------------------------------------------------
+bind 'set show-all-if-ambiguous on'      # List matches without ringing the bell
+bind 'TAB:menu-complete'                 # Cycle through matches
+bind 'set mark-symlinked-directories on'
+bind 'set colored-stats on'
+
+# -----------------------------------------------------------------------------
+# Aliases and functions
+# -----------------------------------------------------------------------------
+{{ template "aliases.sh" . -}}
+alias ..='cd ..'
+
+{{ template "functions.sh" . }}
+# -----------------------------------------------------------------------------
+# Completions
+# -----------------------------------------------------------------------------
+[[ -f /usr/share/bash-completion/bash_completion ]] &&
+  . /usr/share/bash-completion/bash_completion
+
+if has kubectl; then
+  alias k='kubectl'
+  if ! declare -F __start_kubectl >/dev/null; then
+    source <(kubectl completion bash)
+  fi
+  declare -F __start_kubectl >/dev/null && complete -F __start_kubectl k
+fi
+
+has flux && . <(flux completion bash)
+has uv && eval "$(uv generate-shell-completion bash)"
+
+# -----------------------------------------------------------------------------
+# Prompt and integrations
+# -----------------------------------------------------------------------------
+# Load the prompt before Atuin installs its hooks.
+source ~/.bash-powerline.sh
+
+if has atuin; then
+  [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
+  eval "$(atuin init bash --disable-up-arrow)"
+fi
+
+# -----------------------------------------------------------------------------
+# Version managers
+# -----------------------------------------------------------------------------
+{{ template "init.sh" "late" -}}
