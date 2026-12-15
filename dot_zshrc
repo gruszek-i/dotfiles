@@ -64,6 +64,7 @@ path=(
   "$HOME/.opencode/bin"
   "$HOME/.local/bin"
   "/usr/local/go/bin"
+  "/opt/nvim-linux-x86_64/bin"
   "${path[@]}"
 )
 # Nix
