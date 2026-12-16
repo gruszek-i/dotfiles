@@ -53,8 +53,14 @@ has uv && eval "$(uv generate-shell-completion bash)"
 # -----------------------------------------------------------------------------
 # Prompt and integrations
 # -----------------------------------------------------------------------------
+
 # Load the prompt before Atuin installs its hooks.
+# env var needed for standalone bashrc build on dist branch
+{{ if eq (env "BASHRC_DIST") "1" -}}
+{{ include "dot_bash-powerline.sh" | trimPrefix "#!/usr/bin/env bash\n\n" -}}
+{{ else -}}
 source ~/.bash-powerline.sh
+{{ end -}}
 
 if has atuin; then
   [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh

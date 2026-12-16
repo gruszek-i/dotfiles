@@ -1,0 +1,47 @@
+name: Build Linux bashrc
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - dot_bashrc.tmpl
+      - dot_bash-powerline.sh
+      - .chezmoitemplates/**
+      - .github/workflows/build.yml
+
+permissions:
+  contents: write
+
+concurrency: bashrc-dist
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install chezmoi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.73.3 -R twpayne/chezmoi -p 'chezmoi_*_linux_amd64.deb' -D "$RUNNER_TEMP"
+          sudo dpkg -i "$RUNNER_TEMP"/chezmoi_*_linux_amd64.deb
+
+      - name: Render and validate
+        run: |
+          BASHRC_DIST=1 chezmoi -S . cat ~/.bashrc > "$RUNNER_TEMP/.bashrc"
+          test -s "$RUNNER_TEMP/.bashrc"
+          bash -n "$RUNNER_TEMP/.bashrc"
+
+      - name: Publish to dist
+        run: |
+          git switch dist
+          cp "$RUNNER_TEMP/.bashrc" .
+          git add .bashrc
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Build bashrc from ${GITHUB_SHA::7}"
+          git push origin dist
