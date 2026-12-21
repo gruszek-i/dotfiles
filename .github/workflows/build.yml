@@ -6,6 +6,8 @@ on:
     paths:
       - dot_bashrc.tmpl
       - dot_bash-powerline.sh
+      - dot_zshrc.tmlp
+      - dot_zsh/prompt.zsh
       - .chezmoitemplates/**
       - .github/workflows/build.yml
 
@@ -29,19 +31,27 @@ jobs:
           gh release download v2.73.3 -R twpayne/chezmoi -p 'chezmoi_*_linux_amd64.deb' -D "$RUNNER_TEMP"
           sudo dpkg -i "$RUNNER_TEMP"/chezmoi_*_linux_amd64.deb
 
-      - name: Render and validate
+      - name: Render and validate bashrc
         run: |
           BASHRC_DIST=1 chezmoi -S . cat ~/.bashrc > "$RUNNER_TEMP/.bashrc"
           test -s "$RUNNER_TEMP/.bashrc"
           bash -n "$RUNNER_TEMP/.bashrc"
 
+      # TODO: include prompt.zsh
+      - name: Render zshrc
+        run: |
+          chezmoi -S . cat ~/.zshrc > "$RUNNER_TEMP/.zshrc"
+
+      # TODO: refactor
       - name: Publish to dist
         run: |
           git switch dist
           cp "$RUNNER_TEMP/.bashrc" .
           git add .bashrc
+          cp "$RUNNER_TEMP/.zshrc" .
+          git add .zshrc
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Build bashrc from ${GITHUB_SHA::7}"
+          git commit -m "Build artifacts from ${GITHUB_SHA::7}"
           git push origin dist
